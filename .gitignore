@@ -1,0 +1,27 @@
+# Credentials
+.env.bird
+.env
+*.env
+
+# Tokens
+~/.config/x-bookmarks/tokens.json
+tokens.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
