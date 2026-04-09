@@ -35,7 +35,14 @@ security:
 
 Turn X/Twitter bookmarks from a graveyard of good intentions into actionable work.
 
-**Core philosophy:** Don't just summarize — propose actions the agent can execute.
+## Agent Onboarding Checklist
+
+1. **Detect Backend**: Check for the `bird` CLI command first.
+2. **Setup Credentials**: 
+   - If `bird` exists, ask the user for their `BIRD_AUTH_TOKEN` and `BIRD_CT0` (instructions provided for Chrome/browser lookup). Create `.env.bird`.
+   - If using X API, run `python3 scripts/x_api_auth.py --client-id <ID> --client-secret <Secret>`. Ask the user for these if not provided.
+3. **Verify Connection**: Run `bird whoami` (if using bird) or `python3 scripts/fetch_bookmarks_api.py -n 1`.
+4. **First Digest**: Run the "Action-First Digest" workflow immediately after setup.
 
 ## Data Source Selection
 
