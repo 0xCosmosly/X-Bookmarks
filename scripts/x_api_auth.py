@@ -11,6 +11,8 @@ Usage:
 Tokens are saved to ~/.config/x-bookmarks/tokens.json and auto-refreshed.
 """
 
+from __future__ import annotations
+
 import argparse
 import base64
 import hashlib

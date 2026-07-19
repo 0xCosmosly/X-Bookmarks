@@ -8,7 +8,8 @@
 #   ./fetch_bookmarks.sh 50 --chrome-profile "Default"
 #
 # Environment:
-#   AUTH_TOKEN, CT0 — manual auth (or use --chrome-profile flag)
+#   BIRD_AUTH_TOKEN, BIRD_CT0 — preferred manual-auth variable names
+#   AUTH_TOKEN, CT0 — legacy manual-auth variable names
 #   BOOKMARKS_STATE — path to state file for tracking last-seen ID
 
 set -euo pipefail
@@ -27,8 +28,10 @@ else
 fi
 
 # Add auth from env if available
-if [[ -n "${AUTH_TOKEN:-}" ]] && [[ -n "${CT0:-}" ]]; then
-  CMD+=(--auth-token "$AUTH_TOKEN" --ct0 "$CT0")
+AUTH_TOKEN_VALUE="${BIRD_AUTH_TOKEN:-${AUTH_TOKEN:-}}"
+CT0_VALUE="${BIRD_CT0:-${CT0:-}}"
+if [[ -n "$AUTH_TOKEN_VALUE" ]] && [[ -n "$CT0_VALUE" ]]; then
+  CMD+=(--auth-token "$AUTH_TOKEN_VALUE" --ct0 "$CT0_VALUE")
 fi
 
 # Pass through any extra flags
