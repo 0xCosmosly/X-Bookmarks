@@ -2,17 +2,18 @@
 name: x-bookmarks
 version: 1.1.0
 description: >
-  Fetch, summarize, and manage X/Twitter bookmarks via bird CLI or X API v2.
+  Fetch, summarize, and manage X/Twitter bookmarks via Xquik, bird CLI, or X API v2.
   Use when: (1) user says "check my bookmarks", "what did I bookmark", "bookmark digest",
   "summarize my bookmarks", "x bookmarks", "twitter bookmarks", (2) user wants a periodic
   digest of saved tweets, (3) user wants to categorize, search, or analyze their bookmarks,
   (4) scheduled bookmark digests via cron.
-  Auth: bird CLI with browser cookies, OR X API v2 with OAuth 2.0 tokens.
+  Auth: Xquik API key, bird CLI with browser cookies, OR X API v2 with OAuth 2.0 tokens.
 requires:
   env:
     - BIRD_AUTH_TOKEN: "X/Twitter auth token (from browser cookies, for bird CLI auth)"
     - BIRD_CT0: "X/Twitter CSRF token (from browser cookies, for bird CLI auth)"
     - X_API_BEARER_TOKEN: "Optional: X API v2 Bearer token (alternative to bird CLI)"
+    - XQUIK_API_KEY: "Optional: Xquik API key for the Xquik backend"
   bins:
     - bird: "bird-cli (npm i -g bird-cli) - preferred backend"
   files:
@@ -21,11 +22,13 @@ requires:
 security:
   credentials: >
     This skill accesses X/Twitter bookmarks, which requires authentication.
-    Two methods are supported: (1) bird CLI using browser cookies (BIRD_AUTH_TOKEN/BIRD_CT0
+    Three methods are supported: (1) Xquik using XQUIK_API_KEY,
+    (2) bird CLI using browser cookies (BIRD_AUTH_TOKEN/BIRD_CT0
     sourced from .env.bird, passed via --auth-token/--ct0 flags), 
-    or (2) X API v2 with OAuth 2.0 tokens stored locally.
-    All credentials are stored locally on the user's machine and never transmitted
-    to third parties. The user must explicitly provide or authorize credentials.
+    or (3) X API v2 with OAuth 2.0 tokens stored locally.
+    Credentials stay in local environment variables or token files and are sent
+    only to the selected backend. The user must explicitly provide or authorize
+    credentials.
   permissions:
     - read: "X/Twitter bookmarks (read-only access)"
     - write: "Local files only (bookmark state, token storage)"
@@ -37,23 +40,30 @@ Turn X/Twitter bookmarks from a graveyard of good intentions into actionable wor
 
 ## Agent Onboarding Checklist
 
-1. **Detect Backend**: Check for the `bird` CLI command first.
+1. **Detect Backend**: Check for `XQUIK_API_KEY`, then the `bird` CLI, then X API tokens.
 2. **Setup Credentials**: 
+   - If `XQUIK_API_KEY` exists, use `python3 scripts/fetch_bookmarks_xquik.py -n 1`.
    - If `bird` exists, ask the user for their `BIRD_AUTH_TOKEN` and `BIRD_CT0` (instructions provided for Chrome/browser lookup). Create `.env.bird`.
    - If using X API, run `python3 scripts/x_api_auth.py --client-id <ID> --client-secret <Secret>`. Ask the user for these if not provided.
-3. **Verify Connection**: Run `bird whoami` (if using bird) or `python3 scripts/fetch_bookmarks_api.py -n 1`.
+3. **Verify Connection**: Run the selected backend with `-n 1`.
 4. **First Digest**: Run the "Action-First Digest" workflow immediately after setup.
 
 ## Data Source Selection
 
-This skill supports **two backends**. Pick the first one that works:
+This skill supports **three backends**. Pick the first one that works:
 
-### 1. bird CLI (preferred if available)
+### 1. Xquik backend
+- No browser cookie extraction
+- Uses Xquik account access
+- Requires `XQUIK_API_KEY`
+- Test: `python3 scripts/fetch_bookmarks_xquik.py -n 1`
+
+### 2. bird CLI
 - Fast, no API key needed, uses browser cookies
 - Install: `npm install -g bird-cli`
 - Test: `bird whoami` — if this prints a username, you're good
 
-### 2. X API v2 (fallback)
+### 3. X API v2
 - Works without bird CLI
 - Requires an X Developer account + OAuth 2.0 app
 - Setup: see [references/auth-setup.md](references/auth-setup.md) → "X API Setup"
@@ -61,11 +71,13 @@ This skill supports **two backends**. Pick the first one that works:
 ### Auto-detection logic
 
 ```
-1. Check if `bird` command exists → try sourcing .env.bird and running `bird --auth-token "$BIRD_AUTH_TOKEN" --ct0 "$BIRD_CT0" whoami`
-2. If bird works with credentials → use bird CLI path
-3. If not → check for X API tokens (~/.config/x-bookmarks/tokens.json)
-4. If tokens exist → use X API path (auto-refresh)
-5. If neither → guide user through setup (offer both options)
+1. If `XQUIK_API_KEY` exists → run `python3 scripts/fetch_bookmarks_xquik.py -n 1`
+2. If Xquik works → use Xquik path
+3. If not → check if `bird` command exists → try sourcing .env.bird and running `bird --auth-token "$BIRD_AUTH_TOKEN" --ct0 "$BIRD_CT0" whoami`
+4. If bird works with credentials → use bird CLI path
+5. If not → check for X API tokens (~/.config/x-bookmarks/tokens.json)
+6. If tokens exist → use X API path (auto-refresh)
+7. If neither → guide user through setup
 ```
 
 ## Fetching Bookmarks
@@ -121,7 +133,27 @@ If the user already has a Bearer token (e.g., from another tool), they can skip 
 X_API_BEARER_TOKEN="your_token" python3 scripts/fetch_bookmarks_api.py -n 20
 ```
 
-## JSON Output Format (both backends)
+### Via Xquik backend
+
+```bash
+# Latest 20 bookmarks
+XQUIK_API_KEY="your_key" python3 scripts/fetch_bookmarks_xquik.py -n 20
+
+# All bookmarks, paginated when the API returns cursors
+XQUIK_API_KEY="your_key" python3 scripts/fetch_bookmarks_xquik.py --all
+
+# Specific bookmark folder
+XQUIK_API_KEY="your_key" python3 scripts/fetch_bookmarks_xquik.py --folder-id "folder_id"
+
+# Use a custom Xquik-compatible base URL
+XQUIK_API_KEY="your_key" XQUIK_BASE_URL="https://xquik.com" python3 scripts/fetch_bookmarks_xquik.py -n 20
+```
+
+The Xquik helper normalizes the response to the same core fields used by the bird and X API helpers.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
+## JSON Output Format (all backends)
 
 Each bookmark returns:
 ```json
@@ -146,7 +178,7 @@ Each bookmark returns:
 
 The key differentiator: don't just summarize, **propose actions the agent can execute**.
 
-1. Fetch bookmarks (bird or API, auto-detected)
+1. Fetch bookmarks (Xquik, bird, or X API, auto-detected)
 2. Parse and categorize by topic (auto-detect: crypto, AI, marketing, tools, personal, etc.)
 3. For EACH category, propose specific actions:
    - **Tool/repo bookmarks** → "I can test this, set it up, or analyze the code"
@@ -207,5 +239,9 @@ For stale bookmarks:
 | Error | Cause | Fix |
 |-------|-------|-----|
 | `bird: command not found` | bird CLI not installed | Use X API path instead, or `npm i -g bird-cli` |
+| `XQUIK_API_KEY is required` | Xquik backend selected without an API key | Set `XQUIK_API_KEY`, or use bird / X API |
+| `Xquik request failed` | Xquik API returned an error | Check API key, account access, and `XQUIK_BASE_URL` |
 | "No Twitter cookies found" | Not logged into X in browser | Log into x.com in Chrome/Firefox, or use X API |
-| "Missing
+| Missing bird credentials | `BIRD_AUTH_TOKEN` or `BIRD_CT0` is unset | Set both variables, or use browser cookie extraction |
+| No X API token found | OAuth setup has not completed | Run `scripts/x_api_auth.py`, or set `X_API_BEARER_TOKEN` |
+| Token refresh failed | Refresh token expired or was revoked | Run `scripts/x_api_auth.py` again |

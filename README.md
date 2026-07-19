@@ -7,7 +7,7 @@ This skill fetches your saved bookmarks, summarizes them, categorizes them by to
 ## Features that make it great
 
 - **Action-First Digests**: It doesn't just summarize—it tells you what to do. (e.g., *"Here's a draft in your voice"* or *"I can set this tool up for you"*).
-- **Flexible Fetching**: Works seamlessly with the `bird` CLI or the official X API v2.
+- **Flexible Fetching**: Works with the `bird` CLI, the official X API v2, or the Xquik backend used by Hermes Tweet.
 - **Duplicate Tracking**: Keeps track of what it has already processed so you never see the same bookmark twice.
 - **Stale Cleanup**: Automatically flags bookmarks older than 30 days so you can use them or lose them.
 - **Agent Ready**: Designed to drop right into the OpenClaw framework for autonomous AI processing.
@@ -15,6 +15,13 @@ This skill fetches your saved bookmarks, summarizes them, categorizes them by to
 ## Getting Started
 
 ### 1. Choose your authentication method
+**Using Xquik / Hermes Tweet**
+1. Install Hermes Tweet in Hermes Agent: `hermes plugins install Xquik-dev/hermes-tweet --enable`.
+2. Set `XQUIK_API_KEY` in your environment.
+3. Use `python3 scripts/fetch_bookmarks_xquik.py -n 20`.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
 **Using bird CLI (Recommended)**
 1. Install it: `npm install -g bird-cli`
 2. Create a `.env.bird` file with your `BIRD_AUTH_TOKEN` and `BIRD_CT0` (grab these from your browser cookies).
@@ -31,6 +38,9 @@ source .env.bird && bird --auth-token "$BIRD_AUTH_TOKEN" --ct0 "$BIRD_CT0" bookm
 
 # Via X API v2
 python3 scripts/fetch_bookmarks_api.py -n 20
+
+# Via Xquik / Hermes Tweet backend
+XQUIK_API_KEY="your_key" python3 scripts/fetch_bookmarks_xquik.py -n 20
 ```
 
 ### 3. Use it as an Agent Skill
@@ -38,7 +48,7 @@ If you're using OpenClaw, just place this folder in `~/.agents/skills/x-bookmark
 
 ## Under the Hood
 
-- `scripts/` contains the raw Python and Bash fetching logic.
+- `scripts/` contains the raw Python and Bash fetching logic for bird, X API v2, and Xquik.
 - `SKILL.md` holds the specific instructions for AI agents to process the raw JSON and generate the actionable digests.
 - State is tracked locally in `memory/bookmark-state.json`.
 

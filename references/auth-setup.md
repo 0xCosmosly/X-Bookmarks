@@ -1,10 +1,32 @@
 # X Bookmarks — Auth Setup
 
-Two ways to authenticate. Pick whichever works for you.
+Three ways to authenticate. Pick whichever works for you.
 
 ---
 
-## Option A: bird CLI (browser cookies)
+## Option A: Xquik
+
+Use this if you already have an Xquik API key.
+
+```bash
+export XQUIK_API_KEY="your_key"
+python3 scripts/fetch_bookmarks_xquik.py -n 20
+```
+
+Optional:
+
+```bash
+export XQUIK_BASE_URL="https://xquik.com"
+```
+
+This avoids browser cookie extraction and an X Developer app. The helper reads
+bookmarks through Xquik.
+
+Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
+
+---
+
+## Option B: bird CLI (browser cookies)
 
 Easiest if you have bird installed (`npm i -g bird-cli`).
 
@@ -71,7 +93,7 @@ bird whoami
 
 ---
 
-## Option B: X API v2 (no bird needed)
+## Option C: X API v2 (no bird needed)
 
 Use this if bird CLI isn't available or stops working.
 
@@ -124,13 +146,13 @@ As of 2025, the X API uses **pay-per-usage pricing**. Bookmark reads are low vol
 
 ## Which Should I Use?
 
-| | bird CLI | X API v2 |
-|---|---|---|
-| **Setup** | `npm i -g bird-cli` + browser login | Developer account + OAuth |
-| **Auth** | Browser cookies (auto) | OAuth 2.0 tokens (auto-refresh) |
-| **Cost** | Free | Pay-per-use (very cheap) |
-| **Reliability** | Depends on cookie access | Official API, stable |
-| **Extra data** | Thread context, folders | View count, bookmark count |
-| **Unbookmark** | ✅ `bird unbookmark <id>` | ✅ via API (DELETE endpoint) |
+| | Xquik | bird CLI | X API v2 |
+|---|---|---|---|
+| **Setup** | Xquik API key | `npm i -g bird-cli` + browser login | Developer account + OAuth |
+| **Auth** | `XQUIK_API_KEY` | Browser cookies (auto) | OAuth 2.0 tokens (auto-refresh) |
+| **Cost** | Depends on your Xquik account | Free | Pay-per-use |
+| **Reliability** | Managed Xquik backend | Depends on cookie access | Official API, stable |
+| **Extra data** | Xquik bookmark response | Thread context, folders | View count, bookmark count |
+| **Unbookmark** | Not implemented in this skill | `bird unbookmark <id>` | Via API (DELETE endpoint) |
 
-**TL;DR:** Try bird first. If it doesn't work, use the API.
+**TL;DR:** Use Xquik if you already have it configured. Otherwise try bird first. If bird doesn't work, use the X API.
