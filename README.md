@@ -1,46 +1,66 @@
-# X Bookmarks 🔖
+# 🔖 X Bookmarks Digest
 
-Turn your X (Twitter) bookmarks from a graveyard of good intentions into an actionable to-do list.
+AI agent skill and Python CLI that fetches your X (Twitter) bookmarks and turns them into an actionable to-do digest.
 
-This skill fetches your saved bookmarks, summarizes them, categorizes them by topic, and actively proposes things you can do with them.
+## What it does
 
-## Features that make it great
+- **Action-first digests:** Categorizes saved tweets by topic and proposes concrete next steps instead of plain summaries.
+- **Two auth paths:** Works with `bird` CLI browser cookies or the official X API v2 via OAuth 2.0 PKCE.
+- **Duplicate tracking:** Tracks `lastSeenId` in `memory/bookmark-state.json` so scheduled digests only process new saves.
+- **Stale bookmark cleanup:** Flags saves older than 30 days so you can apply or clear them.
+- **Zero Python dependencies:** API and OAuth scripts use Python 3's standard library only.
 
-- **Action-First Digests**: It doesn't just summarize—it tells you what to do. (e.g., *"Here's a draft in your voice"* or *"I can set this tool up for you"*).
-- **Flexible Fetching**: Works seamlessly with the `bird` CLI or the official X API v2.
-- **Duplicate Tracking**: Keeps track of what it has already processed so you never see the same bookmark twice.
-- **Stale Cleanup**: Automatically flags bookmarks older than 30 days so you can use them or lose them.
-- **Agent Ready**: Designed to drop right into the OpenClaw framework for autonomous AI processing.
+## Who it's for
 
-## Getting Started
+OpenClaw, Hermes, or Claude Code users who bookmark tools, threads, and ideas on X and want an agent to turn them into real work.
 
-### 1. Choose your authentication method
-**Using bird CLI (Recommended)**
-1. Install it: `npm install -g bird-cli`
-2. Create a `.env.bird` file with your `BIRD_AUTH_TOKEN` and `BIRD_CT0` (grab these from your browser cookies).
+## Install
 
-**Using X API v2**
-1. Create an app at [developer.x.com](https://developer.x.com).
-2. Run `python3 scripts/x_api_auth.py --client-id "YOUR_CLIENT_ID"` to authenticate.
+Clone into your agent skills folder:
 
-### 2. Fetch your bookmarks
-You can run the scripts manually:
 ```bash
-# Via bird CLI
-source .env.bird && bird --auth-token "$BIRD_AUTH_TOKEN" --ct0 "$BIRD_CT0" bookmarks --json
+git clone https://github.com/0xCosmosly/x-bookmarks-digest.git ~/.agents/skills/x-bookmarks
+```
 
-# Via X API v2
+Pick one auth method:
+
+- **Option A (`bird` CLI):** Install `npm install -g bird-cli` and put `BIRD_AUTH_TOKEN` and `BIRD_CT0` in `.env.bird`.
+- **Option B (X API v2):** Run `python3 scripts/x_api_auth.py --client-id "YOUR_CLIENT_ID"` after creating an app at [developer.x.com](https://developer.x.com).
+
+## How to use
+
+1. Ask your agent *"Check my X bookmarks"* or *"Summarize my new bookmarks"*.
+2. Or fetch JSON directly from the terminal:
+
+```bash
+source .env.bird && bird --auth-token "$BIRD_AUTH_TOKEN" --ct0 "$BIRD_CT0" bookmarks --json
+```
+
+```bash
 python3 scripts/fetch_bookmarks_api.py -n 20
 ```
 
-### 3. Use it as an Agent Skill
-If you're using OpenClaw, just place this folder in `~/.agents/skills/x-bookmarks/`. The agent will automatically detect your credentials, fetch your bookmarks, categorize them, and propose actions!
+## Requirements
 
-## Under the Hood
+- **Python 3** (standard library only for `scripts/fetch_bookmarks_api.py` and `scripts/x_api_auth.py`)
+- **`bird` CLI** (`npm install -g bird-cli`) **or** an **X API v2** OAuth 2.0 client ID
 
-- `scripts/` contains the raw Python and Bash fetching logic.
-- `SKILL.md` holds the specific instructions for AI agents to process the raw JSON and generate the actionable digests.
-- State is tracked locally in `memory/bookmark-state.json`.
+## FAQ
 
----
-*Stop hoarding bookmarks. Start doing things.*
+**Are my tokens or cookies sent anywhere else?**
+No. Credentials stay on your machine in `.env.bird` or `~/.config/x-bookmarks/tokens.json`.
+
+**Do both backends output the same JSON?**
+Yes. `fetch_bookmarks_api.py` normalizes X API v2 responses to match `bird` CLI JSON fields.
+
+## For AI agents
+
+- **What this is:** Agent skill ([SKILL.md](SKILL.md)) and Python/Bash bookmark fetchers for X/Twitter.
+- **Install:** Clone to `~/.agents/skills/x-bookmarks`; verify with `bird whoami` or `python3 scripts/fetch_bookmarks_api.py -n 1`.
+- **Entry point:** `SKILL.md` (auto-detection flow and digest rules), `scripts/fetch_bookmarks_api.py` (`-n`, `--all`, `--since-id`, `--pretty`), `scripts/fetch_bookmarks.sh`.
+- **Main files:** `scripts/x_api_auth.py` (OAuth 2.0 PKCE + token refresh), `references/auth-setup.md` (cookie and X API setup).
+- **Don't change:** Keep the unified JSON bookmark schema (`id`, `text`, `createdAt`, `author`, `media`, `quotedTweet`) and never ask users to paste raw cookies or tokens in chat.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

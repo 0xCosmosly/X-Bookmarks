@@ -1,0 +1,9 @@
+# X Bookmarks Digest
+
+> AI agent skill and Python CLI that fetches your X (Twitter) bookmarks and turns them into an actionable to-do digest.
+
+## Docs
+
+- [README](https://github.com/0xCosmosly/x-bookmarks-digest/blob/main/README.md): overview, install, usage, and FAQ
+- [SKILL.md](https://github.com/0xCosmosly/x-bookmarks-digest/blob/main/SKILL.md): agent workflows, JSON output schema, and digest format
+- [Auth Setup](https://github.com/0xCosmosly/x-bookmarks-digest/blob/main/references/auth-setup.md): bird CLI cookie setup and X API v2 OAuth guide
